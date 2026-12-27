@@ -42,6 +42,29 @@ h1{font-size:clamp(30px,6vw,52px);line-height:1.25;margin:16px 0 8px;color:#4451
 .shape.circle{border-radius:50%;background:#ff9aae}
 .shape.square{background:#8ecae6;border-radius:12px}
 .shape.triangle{width:0;height:0;border-left:62px solid transparent;border-right:62px solid transparent;border-bottom:112px solid #ffc857}
+.shape.star{
+  background:#ffd166;
+  clip-path:polygon(50% 0%, 62% 35%, 100% 35%, 70% 58%, 82% 100%, 50% 75%, 18% 100%, 30% 58%, 0% 35%, 38% 35%);
+}
+
+.shape.heart{
+  position: relative;
+  width: 100px;
+  height: 90px;
+  background: #ff6b81;
+  clip-path: polygon(
+    50% 90%,
+    5% 45%,
+    5% 25%,
+    15% 10%,
+    30% 5%,
+    50% 25%,
+    70% 5%,
+    85% 10%,
+    95% 25%,
+    95% 45%
+  );
+}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .choice{min-height:112px;border:3px solid #edf0f4;border-radius:20px;background:#fff;display:grid;place-items:center;transition:.15s}
 .choice:hover{transform:translateY(-3px);border-color:#cbd8e8}
@@ -115,6 +138,10 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
         <button class="choice" data-shape="circle" aria-label="まる"><span class="shape circle"></span></button>
         <button class="choice" data-shape="square" aria-label="しかく"><span class="shape square"></span></button>
         <button class="choice" data-shape="triangle" aria-label="さんかく"><span class="shape triangle"></span></button>
+        <button class="choice" data-shape="star" aria-label="ほし"><span class="shape star"></span></button>
+        <button class="choice" data-shape="heart" aria-label="ハート"><span class="shape heart"></span></button>
+        
+        
       </div>
       <div class="feedback" id="feedback" role="status">おなじ かたちを おしてね！</div>
     </div>
@@ -252,7 +279,8 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   const finish = document.getElementById('finish');
   const labels = {circle:'まる', square:'しかく', triangle:'さんかく'};
   let answer = 'circle', score = 0, locked = false;
-  const rounds = ['circle','triangle','square','circle','triangle'];
+  const shapeTypes = ['circle', 'triangle', 'square', 'star', 'heart'];
+  let rounds = [];
 
   function sound(ok) {
     try {
@@ -280,7 +308,25 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     bar.style.width = `${score*20}%`;
   }
   function start() {
-    score = 0; locked = false;
+    score = 0;
+    locked = false;
+  
+    // 5問分の形をランダムに作る
+    rounds = [];
+  
+    for (let i = 0; i < 5; i++) {
+      let newShape;
+  
+      do {
+        newShape = shapeTypes[
+          Math.floor(Math.random() * shapeTypes.length)
+        ];
+      } while (
+        i > 0 && rounds[i - 1] === newShape
+      );
+
+    rounds.push(newShape);
+  }
     home.style.display = 'none'; game.style.display = 'block';
     playArea.hidden = false; finish.hidden = true;
     setRound();
@@ -320,43 +366,87 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   const countPlayArea = document.getElementById('countPlayArea');
   const countFinish = document.getElementById('countFinish');
   const countChoices = [...document.querySelectorAll('.count-choice')];
-  const countRounds = [
-    {emoji:'🍎', n:1},
-    {emoji:'🐥', n:2},
-    {emoji:'🍓', n:3},
-    {emoji:'🐟', n:4},
-    {emoji:'🌼', n:5}
-  ];
+  const countEmojis = ['🍎', '🐥', '🍓', '🐟', '🌼', '🐱', '🚗', '⭐'];
+  const countRounds = [];
+
+  let shuffledRounds = [];
+
+  function shuffleArray(array) {
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+  }
   let countRound = 0, countLocked = false;
 
   function startCounting() {
     countRound = 0;
     countLocked = false;
+  
+    // 5問分の問題をランダムに作る
+    shuffledRounds = [];
+    
+    for (let i = 0; i < 5; i++) {
+      let newQuestion;
+    
+      do {
+        const randomEmoji = countEmojis[
+          Math.floor(Math.random() * countEmojis.length)
+        ];
+    
+        const randomNumber = Math.floor(Math.random() * 5) + 1;
+    
+        newQuestion = {
+          emoji: randomEmoji,
+          n: randomNumber
+        };
+    
+      } while (
+        i > 0 &&
+        shuffledRounds[i - 1].emoji === newQuestion.emoji &&
+        shuffledRounds[i - 1].n === newQuestion.n
+      );
+    
+      shuffledRounds.push(newQuestion);
+    }
+
+
+
     home.style.display = 'none';
     game.style.display = 'none';
     countGame.style.display = 'block';
     countPlayArea.hidden = false;
     countFinish.hidden = true;
+  
     showCountRound();
   }
   function showCountRound() {
-    const q = countRounds[countRound];
+    const q = shuffledRounds[countRound];
+  
     countItems.textContent = Array(q.n).fill(q.emoji).join(' ');
     countItems.setAttribute('aria-label', `${q.n}こ`);
+  
     countScore.textContent = `${countRound} / 5`;
     countBar.style.width = `${countRound * 20}%`;
+  
     countFeedback.className = 'feedback';
     countFeedback.textContent = 'かぞえて、すうじを おしてね！';
+  
     countChoices.forEach(b => {
       b.disabled = false;
       b.style.opacity = '1';
       b.textContent = b.dataset.number;
     });
+  
     countLocked = false;
   }
   countChoices.forEach(button => button.addEventListener('click', () => {
     if (countLocked) return;
-    const answer = countRounds[countRound].n;
+    const answer = shuffledRounds[countRound].n;
     if (Number(button.dataset.number) === answer) {
       countLocked = true;
       sound(true);
@@ -367,7 +457,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       countScore.textContent = `${countRound} / 5`;
       countBar.style.width = `${countRound * 20}%`;
       window.setTimeout(() => {
-        if (countRound >= countRounds.length) {
+        if (countRound >= shuffledRounds.length) {
           countPlayArea.hidden = true;
           countFinish.hidden = false;
         } else {
