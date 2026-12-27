@@ -337,7 +337,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     if (button.dataset.shape === answer) {
       locked = true; sound(true);
       feedback.className = 'feedback';
-      feedback.textContent = 'せいかい！ すごいね！ 🎉';
+      feedback.textContent = '⭕ せいかい！🎉';
       choices.forEach(b => { b.disabled = true; if (b !== button) b.style.opacity = '.45'; });
       score++;
       count.textContent = `${score} / 5`;
@@ -349,7 +349,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     } else {
       sound(false);
       feedback.className = 'feedback try';
-      feedback.textContent = 'おしい！ もういちど さがしてみよう';
+      feedback.textContent = '❌ もういちど！';
     }
   }));
   document.getElementById('startBtn').addEventListener('click', start);
@@ -451,7 +451,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       countLocked = true;
       sound(true);
       countFeedback.className = 'feedback';
-      countFeedback.textContent = 'せいかい！ すごいね！ 🎉';
+      countFeedback.textContent = '⭕ せいかい！ 🎉';
       countChoices.forEach(b => { b.disabled = true; if (b !== button) b.style.opacity = '.45'; });
       countRound++;
       countScore.textContent = `${countRound} / 5`;
@@ -467,7 +467,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     } else {
       sound(false);
       countFeedback.className = 'feedback try';
-      countFeedback.textContent = 'もういちど かぞえてみよう！';
+      countFeedback.textContent = '❌ もういちど！';
     }
   }));
   document.getElementById('countStartBtn').addEventListener('click', startCounting);
@@ -646,7 +646,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
           score++;
           round++;
 
-          feedback.textContent = 'せいかい！ すごいね！ 🎉';
+          feedback.textContent = '⭕ せいかい！ 🎉';
           feedback.className = 'feedback';
           scoreLabel.textContent = `${round} / 5`;
           bar.style.width = `${round * 20}%`;
@@ -661,7 +661,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
             }
           }, 850);
         } else {
-          feedback.textContent = 'もういちど かんがえてみよう！';
+          feedback.textContent = '❌ もういちど！';
           feedback.className = 'feedback try';
         }
       });
