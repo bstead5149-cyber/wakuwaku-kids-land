@@ -91,6 +91,96 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 .count-choice:disabled{opacity:.65;cursor:default}
 @media(max-width:620px){.count-items{min-height:150px;gap:8px}.count-choice{min-height:68px}}
 
+
+/* おえかき画面 */
+#drawingGame {
+  text-align: center;
+  width: calc(100vw - 36px);
+  max-width: none;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.drawing-tools,
+.drawing-stamps,
+.drawing-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.drawing-tools button,
+.drawing-stamps button,
+.drawing-actions button {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 15px;
+  font-size: 18px;
+  cursor: pointer;
+  background: #fff0d9;
+}
+
+.drawing-tools input[type="color"] {
+  width: 50px;
+  height: 40px;
+  border: none;
+  cursor: pointer;
+}
+
+.drawing-tools input[type="range"] {
+  width: 120px;
+}
+
+.drawing-stamps button {
+  font-size: 28px;
+  min-width: 55px;
+  min-height: 55px;
+  background: #fff;
+  border: 2px solid #ffd6a5;
+}
+
+.drawing-area {
+  width: 100%;
+  max-width: none;
+  margin: 20px 0;
+  background: white;
+  border: 4px solid #ffd6a5;
+  border-radius: 15px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#drawingCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.drawing-actions button {
+  background: #caffbf;
+  font-weight: bold;
+}
+
+.drawing-save-guide {
+  width: 100%;
+  margin: 5px 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #555;
+}
+.stamp-btn.selected,
+#penBtn.selected,
+#eraserBtn.selected {
+  border: 4px solid #ff8c42;
+  background: #fff0d9;
+  transform: scale(1.1);
+}
+
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -113,8 +203,13 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <article class="card"><span class="emoji">🔷</span><h2>かたちあわせ</h2><p>おなじ かたちを みつけよう</p><button class="mini-play" id="shapeStartBtn">あそぶ</button></article>
       <article class="card"><span class="emoji">🐻</span><h2>どうぶつ</h2><p>いろんな どうぶつに あおう</p><button class="mini-play" id="animalStartBtn">あそぶ</button></article>
       <article class="card"><span class="emoji">🔢</span><h2>かずあそび</h2><p>1から かぞえてみよう</p><button class="mini-play" id="countStartBtn">あそぶ</button></article>
-      <article class="card"><span class="emoji">あ</span><h2>ひらがな</h2><p>おなじ もじを みつけよう</p><button class="mini-play" id="hiraganaStartBtn">あそぶ</button>
-</article>
+      <article class="card"><span class="emoji">あ</span><h2>ひらがな</h2><p>おなじ もじを みつけよう</p><button class="mini-play" id="hiraganaStartBtn">あそぶ</button></article>
+      <article class="card">
+        <span class="emoji">🎨</span>
+        <h2>おえかきひろば</h2>
+        <p>すきな いろで えを かこう</p>
+        <button class="mini-play" id="drawingStartBtn">あそぶ</button>
+      </article>
     </div>
     <div class="home-action"><button class="primary" id="startBtn">🎮 あそびにいく</button></div>
     <p class="small-note">おうちの人と いっしょに あそんでね</p>
@@ -264,6 +359,56 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     </button>
   </div>
   </section>
+  
+  <!-- おえかき画面 -->
+  <section id="drawingGame" class="game-panel">
+
+    <h2>🎨 おえかきひろば</h2>
+    <p>すきな いろで じゆうに かいてみよう！</p>
+
+    <!-- おえかきツール -->
+    <div class="drawing-tools">
+
+      <label>いろ：</label>
+      <input type="color" id="drawingColor" value="#ff0000">
+
+      <label>ふでの太さ：</label>
+      <input type="range" id="drawingSize" min="2" max="30" value="8">
+
+      <button id="eraserBtn">けしゴム</button>
+      <button id="penBtn">ペン</button>
+      <button id="undoBtn">ひとつもどす</button>
+      <button id="clearDrawingBtn">ぜんぶけす</button>
+
+    </div>
+
+    <!-- スタンプ -->
+    <div class="drawing-stamps">
+      <span>スタンプ：</span>
+      <button class="stamp-btn" data-stamp="🐻">🐻</button>
+      <button class="stamp-btn" data-stamp="🐱">🐱</button>
+      <button class="stamp-btn" data-stamp="🐰">🐰</button>
+      <button class="stamp-btn" data-stamp="⭐">⭐</button>
+      <button class="stamp-btn" data-stamp="❤️">❤️</button>
+      <button class="stamp-btn" data-stamp="🌸">🌸</button>
+      <button class="stamp-btn" data-stamp="🚗">🚗</button>
+    </div>
+
+    <!-- おえかきエリア -->
+    <div class="drawing-area">
+      <canvas id="drawingCanvas" width="1000" height="600"></canvas>
+    </div>
+
+<div class="drawing-actions">
+  <p class="drawing-save-guide">
+    📸 かいた えは スクリーンショットで のこしてね！
+  </p>
+  <button id="drawingBackBtn">もどる</button>
+</div>
+
+  </section>
+  
+  
 </main>
 <footer>わくわくキッズランド ・ たのしく あんぜんに あそぼう</footer>
 <script>
@@ -701,6 +846,183 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       home.style.display = 'block';
     });
 })();
+
+
+// おえかきゲーム
+(() => {
+  const home = document.getElementById('home');
+  const drawingGame = document.getElementById('drawingGame');
+
+  // おえかき画面を開く
+  document.getElementById('drawingStartBtn').addEventListener('click', () => {
+    home.style.display = 'none';
+
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('countGame').style.display = 'none';
+    document.getElementById('animalGame').style.display = 'none';
+    document.getElementById('hiraganaGame').style.display = 'none';
+
+    drawingGame.style.display = 'block';
+  });
+
+  // ホームに戻る
+  document.getElementById('drawingBackBtn').addEventListener('click', () => {
+    drawingGame.style.display = 'none';
+    home.style.display = 'block';
+  });
+  const canvas = document.getElementById('drawingCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const colorInput = document.getElementById('drawingColor');
+  const sizeInput = document.getElementById('drawingSize');
+
+  const penBtn = document.getElementById('penBtn');
+  const eraserBtn = document.getElementById('eraserBtn');
+  const clearBtn = document.getElementById('clearDrawingBtn');
+
+  let drawing = false;
+  let isEraser = false;
+  let lastX = 0;
+  let lastY = 0;
+  let selectedStamp = null;
+   // 描画履歴（元に戻すため）
+  let drawingHistory = [];
+  let currentDrawing = null;
+
+  // 現在のキャンバスを記録
+  function saveHistory() {
+    drawingHistory.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  }
+  // 描画設定
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // マウス・タッチの位置を取得
+  function getPosition(e) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: (e.clientX - rect.left) * canvas.width / rect.width,
+      y: (e.clientY - rect.top) * canvas.height / rect.height
+    };
+  }
+
+  // 描き始め
+  canvas.addEventListener('pointerdown', (e) => {
+    const pos = getPosition(e);
+
+    if (selectedStamp) {
+      saveHistory();
+
+      ctx.font = '48px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(selectedStamp, pos.x, pos.y);
+      return;
+    }
+    saveHistory();
+    drawing = true;
+    lastX = pos.x;
+    lastY = pos.y;
+
+    canvas.setPointerCapture(e.pointerId);
+
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, Number(sizeInput.value) / 2, 0, Math.PI * 2);
+    ctx.fillStyle = isEraser ? '#ffffff' : colorInput.value;
+    ctx.fill();
+  });
+
+  // 描いている間
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+
+    const pos = getPosition(e);
+
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(pos.x, pos.y);
+
+    ctx.strokeStyle = isEraser ? '#ffffff' : colorInput.value;
+    ctx.lineWidth = Number(sizeInput.value);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    lastX = pos.x;
+    lastY = pos.y;
+  });
+
+  // 描き終わり
+  function stopDrawing() {
+    drawing = false;
+  }
+  // スタンプ機能
+  const stampButtons = document.querySelectorAll('.stamp-btn');
+
+  stampButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const stamp = button.dataset.stamp;
+
+    isEraser = false;
+    selectedStamp = stamp;
+    penBtn.classList.remove('selected');
+    eraserBtn.classList.remove('selected');
+
+    // すべてのスタンプの選択表示を解除
+    stampButtons.forEach(btn => {
+      btn.classList.remove('selected');
+    });
+
+    // 選んだスタンプだけ枠を付ける
+    button.classList.add('selected');
+  });
+});
+  canvas.addEventListener('pointerup', stopDrawing);
+  canvas.addEventListener('pointercancel', stopDrawing);
+
+  // ペン
+penBtn.addEventListener('click', () => {
+  isEraser = false;
+  selectedStamp = null;
+
+  // すべての選択表示を解除
+  stampButtons.forEach(btn => btn.classList.remove('selected'));
+  eraserBtn.classList.remove('selected');
+
+  // ペンを選択状態にする
+  penBtn.classList.add('selected');
+});
+
+// けしゴム
+eraserBtn.addEventListener('click', () => {
+  isEraser = true;
+  selectedStamp = null;
+
+  // すべての選択表示を解除
+  stampButtons.forEach(btn => btn.classList.remove('selected'));
+  penBtn.classList.remove('selected');
+
+  // 消しゴムを選択状態にする
+  eraserBtn.classList.add('selected');
+});
+  // ひとつもどす
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    if (drawingHistory.length === 0) return;
+
+    const previousImage = drawingHistory.pop();
+    ctx.putImageData(previousImage, 0, 0);
+  });
+  // ぜんぶけす
+  clearBtn.addEventListener('click', () => {
+    if (confirm('えを ぜんぶ けしてもいい？')) {
+      saveHistory();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  });
+
+})();
+
 </script>
 
 </body>
