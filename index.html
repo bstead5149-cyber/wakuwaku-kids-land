@@ -308,42 +308,82 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     <span class="kicker">3〜6さいむけ・むりょう</span>
     <h1>きょうは なにして あそぶ？</h1>
     <p>たのしくあそんで、いろんなことをおぼえよう！</p>
-    <div class="cards">
-      <article class="card"><span class="emoji">🔷</span><h2>かたちあわせ</h2><p>おなじ かたちを みつけよう</p><button class="mini-play" id="shapeStartBtn">あそぶ</button></article>
-      <article class="card"><span class="emoji">🐻</span><h2>どうぶつ</h2><p>いろんな どうぶつに あおう</p><button class="mini-play" id="animalStartBtn">あそぶ</button></article>
-      <article class="card"><span class="emoji">🔢</span><h2>かずあそび</h2><p>1から かぞえてみよう</p><button class="mini-play" id="countStartBtn">あそぶ</button></article>
-      <article class="card"><span class="emoji">あ</span><h2>ひらがな</h2><p>おなじ もじを みつけよう</p><button class="mini-play" id="hiraganaStartBtn">あそぶ</button></article>
-      <article class="card">
-        <span class="emoji">⏰</span>
-        <h2>とけいクイズ</h2>
-        <p>とけいを よんで なんじか あてよう</p>
-        <button class="mini-play" id="clockStartBtn">あそぶ</button>
-      </article>
+    
 
-  
-<article class="card">
-  <span class="emoji">📖</span>
-  <h2>カタカナクイズ</h2>
-  <p>カタカナの よみかたを おぼえよう</p>
-  <button class="mini-play" id="katakanaStartBtn">あそぶ</button>
-</article>
+<div class="game-rank">
+  <h2 class="rank-title">⭐ </h2>
+  <div class="cards">
+    <article class="card">
+      <span class="emoji">🔷</span>
+      <h2>かたちあわせ</h2>
+      <p>おなじ かたちを みつけよう</p>
+      <button class="mini-play" id="shapeStartBtn">あそぶ</button>
+    </article>
+    <article class="card">
+      <span class="emoji">🐻</span>
+      <h2>どうぶつ</h2>
+      <p>いろんな どうぶつに あおう</p>
+      <button class="mini-play" id="animalStartBtn">あそぶ</button>
+    </article>
+    <article class="card">
+      <span class="emoji">🔢</span>
+      <h2>かずあそび</h2>
+      <p>1から かぞえてみよう</p>
+      <button class="mini-play" id="countStartBtn">あそぶ</button>
+    </article>
+    <article class="card">
+      <span class="emoji">あ</span>
+      <h2>ひらがな</h2>
+      <p>おなじ もじを みつけよう</p>
+      <button class="mini-play" id="hiraganaStartBtn">あそぶ</button>
+    </article>
+  </div>
+</div>
 
-<article class="card">
-  <span class="emoji">🔤</span>
-  <h2>アルファベットクイズ</h2>
-  <p>アルファベットの よみかたを おぼえよう</p>
-  <button class="mini-play" id="alphabetStartBtn">あそぶ</button>
-</article>
+<div class="game-rank">
+  <h2 class="rank-title">⭐⭐ </h2>
+  <div class="cards">
 
-      <article class="card">
-        <span class="emoji">🎨</span>
-        <h2>おえかきひろば</h2>
-        <p>すきな いろで えを かこう</p>
-        <button class="mini-play" id="drawingStartBtn">あそぶ</button>
-      </article>
+    <article class="card">
+      <span class="emoji">⏰</span>
+      <h2>とけいクイズ</h2>
+      <p>とけいを よんで なんじか あてよう</p>
+      <button class="mini-play" id="clockStartBtn">あそぶ</button>
+    </article>
+    <article class="card">
+      <span class="emoji">📖</span>
+      <h2>カタカナクイズ</h2>
+      <p>カタカナの よみかたを おぼえよう</p>
+      <button class="mini-play" id="katakanaStartBtn">あそぶ</button>
+    </article>
+  </div>
+</div>
 
-    </div>
-    <div class="home-action"><button class="primary" id="startBtn">🎮 あそびにいく</button></div>
+<div class="game-rank">
+  <h2 class="rank-title">⭐⭐⭐ </h2>
+  <div class="cards">
+    <article class="card">
+      <span class="emoji">🔤</span>
+      <h2>アルファベットクイズ</h2>
+      <p>アルファベットの よみかたを おぼえよう</p>
+      <button class="mini-play" id="alphabetStartBtn">あそぶ</button>
+    </article>
+  </div>
+</div>
+
+<div class="game-rank">
+  <h2 class="rank-title">🎨 じゆうにあそぼう</h2>
+  <div class="cards">
+    <article class="card">
+      <span class="emoji">🎨</span>
+      <h2>おえかきひろば</h2>
+      <p>すきな いろで えを かこう</p>
+      <button class="mini-play" id="drawingStartBtn">あそぶ</button>
+    </article>
+  </div>
+</div>
+
+    <div class="home-action" style="display:none;"><button class="primary" id="startBtn">🎮 あそびにいく</button></div>
     <p class="small-note">おうちの人と いっしょに あそんでね</p>
   </section>
   <section class="game-panel" id="game" aria-live="polite">
