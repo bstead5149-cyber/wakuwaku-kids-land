@@ -234,7 +234,62 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   font-size: 24px;
   font-weight: bold;
 }
+/* アルファベット・カタカナクイズ */
+.letter-display {
+  width: 220px;
+  height: 180px;
+  margin: 20px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff8e8;
+  border: 5px solid #ffd166;
+  border-radius: 25px;
+  font-size: 100px;
+  font-weight: bold;
+  color: #344054;
+}
 
+.letter-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.letter-choice {
+  border: none;
+  border-radius: 15px;
+  padding: 15px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #344054;
+  background: #fff0d9;
+  cursor: pointer;
+}
+
+.letter-choice:hover {
+  background: #ffd166;
+}
+
+.letter-choice:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#alphabetFeedback,
+#katakanaFeedback {
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 32px;
+}
+
+#alphabetResult,
+#katakanaResult {
+  font-size: 24px;
+  font-weight: bold;
+}
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -259,22 +314,38 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <article class="card"><span class="emoji">🔢</span><h2>かずあそび</h2><p>1から かぞえてみよう</p><button class="mini-play" id="countStartBtn">あそぶ</button></article>
       <article class="card"><span class="emoji">あ</span><h2>ひらがな</h2><p>おなじ もじを みつけよう</p><button class="mini-play" id="hiraganaStartBtn">あそぶ</button></article>
       <article class="card">
-        <span class="emoji">🎨</span>
-        <h2>おえかきひろば</h2>
-        <p>すきな いろで えを かこう</p>fsele
-        <button class="mini-play" id="drawingStartBtn">あそぶ</button>
-      </article>
-      <article class="card">
         <span class="emoji">⏰</span>
         <h2>とけいクイズ</h2>
         <p>とけいを よんで なんじか あてよう</p>
         <button class="mini-play" id="clockStartBtn">あそぶ</button>
       </article>
+
+  
+<article class="card">
+  <span class="emoji">📖</span>
+  <h2>カタカナクイズ</h2>
+  <p>カタカナの よみかたを おぼえよう</p>
+  <button class="mini-play" id="katakanaStartBtn">あそぶ</button>
+</article>
+
+<article class="card">
+  <span class="emoji">🔤</span>
+  <h2>アルファベットクイズ</h2>
+  <p>アルファベットの よみかたを おぼえよう</p>
+  <button class="mini-play" id="alphabetStartBtn">あそぶ</button>
+</article>
+
+      <article class="card">
+        <span class="emoji">🎨</span>
+        <h2>おえかきひろば</h2>
+        <p>すきな いろで えを かこう</p>
+        <button class="mini-play" id="drawingStartBtn">あそぶ</button>
+      </article>
+
     </div>
     <div class="home-action"><button class="primary" id="startBtn">🎮 あそびにいく</button></div>
     <p class="small-note">おうちの人と いっしょに あそんでね</p>
   </section>
-
   <section class="game-panel" id="game" aria-live="polite">
     <div class="game-top">
       <button class="back" id="backBtn">← もどる</button>
@@ -502,7 +573,32 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   <button id="clockBackBtn">もどる</button>
 </section>
 
+<section id="alphabetGame" class="game-panel">
+  <h2>🔤 アルファベットクイズ</h2>
+  <p>この もじは なんて よむかな？</p>
+  <p id="alphabetQuestion">第1問 / 5問</p>
 
+  <div class="letter-display" id="alphabetLetter">A</div>
+
+  <div class="letter-choices" id="alphabetChoices"></div>
+  <p id="alphabetFeedback"></p>
+  <p id="alphabetResult"></p>
+
+  <button id="alphabetBackBtn">もどる</button>
+</section>
+<section id="katakanaGame" class="game-panel">
+  <h2>📖 カタカナクイズ</h2>
+  <p>この もじは なんて よむかな？</p>
+  <p id="katakanaQuestion">第1問 / 5問</p>
+
+  <div class="letter-display" id="katakanaLetter">ア</div>
+
+  <div class="letter-choices" id="katakanaChoices"></div>
+  <p id="katakanaFeedback"></p>
+  <p id="katakanaResult"></p>
+
+  <button id="katakanaBackBtn">もどる</button>
+</section>
 
   
 </main>
@@ -1291,6 +1387,304 @@ eraserBtn.addEventListener('click', () => {
   });
 
 })();
+
+// アルファベットクイズ
+(() => {
+  const home = document.getElementById('home');
+  const game = document.getElementById('alphabetGame');
+
+  const letterDisplay = document.getElementById('alphabetLetter');
+  const choicesArea = document.getElementById('alphabetChoices');
+  const questionLabel = document.getElementById('alphabetQuestion');
+  const feedback = document.getElementById('alphabetFeedback');
+  const result = document.getElementById('alphabetResult');
+
+  const startBtn = document.getElementById('alphabetStartBtn');
+  const backBtn = document.getElementById('alphabetBackBtn');
+
+  const letters = [
+    ['A', 'えー'], ['B', 'びー'], ['C', 'しー'],
+    ['D', 'でぃー'], ['E', 'いー'], ['F', 'えふ'],
+    ['G', 'じー'], ['H', 'えいち'], ['I', 'あい'],
+    ['J', 'じぇー'], ['K', 'けー'], ['L', 'える'],
+    ['M', 'えむ'], ['N', 'えぬ'], ['O', 'おー'],
+    ['P', 'ぴー'], ['Q', 'きゅー'], ['R', 'あーる'],
+    ['S', 'えす'], ['T', 'てぃー'], ['U', 'ゆー'],
+    ['V', 'ぶい'], ['W', 'だぶりゅー'],
+    ['X', 'えっくす'], ['Y', 'わい'], ['Z', 'ぜっと']
+  ];
+
+  let currentLetter;
+  let previousLetter = '';
+  let questionCount = 0;
+  let correctCount = 0;
+  let answered = false;
+
+  startBtn.addEventListener('click', () => {
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+
+    questionCount = 0;
+    correctCount = 0;
+    previousLetter = '';
+
+    nextQuestion();
+  });
+
+  function nextQuestion() {
+    if (questionCount >= 5) {
+      showResult();
+      return;
+    }
+
+    questionCount++;
+    answered = false;
+
+    questionLabel.textContent = `第${questionCount}問 / 5問`;
+    feedback.textContent = '';
+    result.textContent = '';
+    choicesArea.innerHTML = '';
+
+    let candidates = letters.filter(item => item[0] !== previousLetter);
+
+    currentLetter = candidates[
+      Math.floor(Math.random() * candidates.length)
+    ];
+
+    previousLetter = currentLetter[0];
+
+    letterDisplay.textContent = currentLetter[0];
+
+    const choices = [currentLetter[1]];
+
+    while (choices.length < 4) {
+      const random = letters[
+        Math.floor(Math.random() * letters.length)
+      ][1];
+
+      if (!choices.includes(random)) {
+        choices.push(random);
+      }
+    }
+
+    choices.sort(() => Math.random() - 0.5);
+
+    choices.forEach(answer => {
+      const button = document.createElement('button');
+      button.className = 'letter-choice';
+      button.textContent = answer;
+
+      button.addEventListener('click', () => {
+        checkAnswer(answer);
+      });
+
+      choicesArea.appendChild(button);
+    });
+  }
+
+  function checkAnswer(answer) {
+    if (answered) return;
+
+    answered = true;
+
+    if (answer === currentLetter[1]) {
+      correctCount++;
+      feedback.textContent = '⭕ せいかい！';
+      feedback.style.color = '#2a9d8f';
+    } else {
+      feedback.textContent = `おしい！ せいかいは「${currentLetter[1]}」`;
+      feedback.style.color = '#e76f51';
+    }
+
+    choicesArea.querySelectorAll('button').forEach(button => {
+      button.disabled = true;
+    });
+
+    setTimeout(nextQuestion, 1200);
+  }
+
+  function showResult() {
+    questionLabel.textContent = 'クイズ終了！';
+    letterDisplay.textContent = '🎉';
+    choicesArea.innerHTML = '';
+    feedback.textContent = '';
+    result.textContent = `5問中 ${correctCount}問 正解！`;
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'letter-choice';
+    retryBtn.textContent = 'もういちど あそぶ';
+
+    retryBtn.addEventListener('click', () => {
+      questionCount = 0;
+      correctCount = 0;
+      previousLetter = '';
+      nextQuestion();
+    });
+
+    choicesArea.appendChild(retryBtn);
+  }
+
+  backBtn.addEventListener('click', () => {
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
+})();
+
+// カタカナクイズ
+(() => {
+  const home = document.getElementById('home');
+  const game = document.getElementById('katakanaGame');
+
+  const letterDisplay = document.getElementById('katakanaLetter');
+  const choicesArea = document.getElementById('katakanaChoices');
+  const questionLabel = document.getElementById('katakanaQuestion');
+  const feedback = document.getElementById('katakanaFeedback');
+  const result = document.getElementById('katakanaResult');
+
+  const startBtn = document.getElementById('katakanaStartBtn');
+  const backBtn = document.getElementById('katakanaBackBtn');
+
+  const letters = [
+    ['ア', 'あ'], ['イ', 'い'], ['ウ', 'う'], ['エ', 'え'], ['オ', 'お'],
+    ['カ', 'か'], ['キ', 'き'], ['ク', 'く'], ['ケ', 'け'], ['コ', 'こ'],
+    ['サ', 'さ'], ['シ', 'し'], ['ス', 'す'], ['セ', 'せ'], ['ソ', 'そ'],
+    ['タ', 'た'], ['チ', 'ち'], ['ツ', 'つ'], ['テ', 'て'], ['ト', 'と'],
+    ['ナ', 'な'], ['ニ', 'に'], ['ヌ', 'ぬ'], ['ネ', 'ね'], ['ノ', 'の'],
+    ['ハ', 'は'], ['ヒ', 'ひ'], ['フ', 'ふ'], ['ヘ', 'へ'], ['ホ', 'ほ'],
+    ['マ', 'ま'], ['ミ', 'み'], ['ム', 'む'], ['メ', 'め'], ['モ', 'も'],
+    ['ヤ', 'や'], ['ユ', 'ゆ'], ['ヨ', 'よ'],
+    ['ラ', 'ら'], ['リ', 'り'], ['ル', 'る'], ['レ', 'れ'], ['ロ', 'ろ'],
+    ['ワ', 'わ'], ['ヲ', 'を'], ['ン', 'ん']
+  ];
+
+  let currentLetter;
+  let previousLetter = '';
+  let questionCount = 0;
+  let correctCount = 0;
+  let answered = false;
+
+  startBtn.addEventListener('click', () => {
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+
+    questionCount = 0;
+    correctCount = 0;
+    previousLetter = '';
+
+    nextQuestion();
+  });
+
+  function nextQuestion() {
+    if (questionCount >= 5) {
+      showResult();
+      return;
+    }
+
+    questionCount++;
+    answered = false;
+
+    questionLabel.textContent = `第${questionCount}問 / 5問`;
+    feedback.textContent = '';
+    result.textContent = '';
+    choicesArea.innerHTML = '';
+
+    const candidates = letters.filter(
+      item => item[0] !== previousLetter
+    );
+
+    currentLetter = candidates[
+      Math.floor(Math.random() * candidates.length)
+    ];
+
+    previousLetter = currentLetter[0];
+
+    letterDisplay.textContent = currentLetter[0];
+
+    const choices = [currentLetter[1]];
+
+    while (choices.length < 4) {
+      const random = letters[
+        Math.floor(Math.random() * letters.length)
+      ][1];
+
+      if (!choices.includes(random)) {
+        choices.push(random);
+      }
+    }
+
+    choices.sort(() => Math.random() - 0.5);
+
+    choices.forEach(answer => {
+      const button = document.createElement('button');
+      button.className = 'letter-choice';
+      button.textContent = answer;
+
+      button.addEventListener('click', () => {
+        checkAnswer(answer);
+      });
+
+      choicesArea.appendChild(button);
+    });
+  }
+
+  function checkAnswer(answer) {
+    if (answered) return;
+
+    answered = true;
+
+    if (answer === currentLetter[1]) {
+      correctCount++;
+      feedback.textContent = '⭕ せいかい！';
+      feedback.style.color = '#2a9d8f';
+    } else {
+      feedback.textContent = `おしい！ せいかいは「${currentLetter[1]}」`;
+      feedback.style.color = '#e76f51';
+    }
+
+    choicesArea.querySelectorAll('button').forEach(button => {
+      button.disabled = true;
+    });
+
+    setTimeout(nextQuestion, 1200);
+  }
+
+  function showResult() {
+    questionLabel.textContent = 'クイズ終了！';
+    letterDisplay.textContent = '🎉';
+    choicesArea.innerHTML = '';
+    feedback.textContent = '';
+    result.textContent = `5問中 ${correctCount}問 正解！`;
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'letter-choice';
+    retryBtn.textContent = 'もういちど あそぶ';
+
+    retryBtn.addEventListener('click', () => {
+      questionCount = 0;
+      correctCount = 0;
+      previousLetter = '';
+      nextQuestion();
+    });
+
+    choicesArea.appendChild(retryBtn);
+  }
+
+  backBtn.addEventListener('click', () => {
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
+})();
+
 </script>
 
 </body>
