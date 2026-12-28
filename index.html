@@ -290,6 +290,142 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   font-size: 24px;
   font-weight: bold;
 }
+/* たしざん・ひきざんクイズ */
+#mathGame {
+  text-align: center;
+}
+
+#mathQuestionCount {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.math-question {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 48px;
+  font-weight: bold;
+  margin: 35px 0;
+  color: var(--ink);
+}
+
+#mathBlank {
+  color: #f39c12;
+}
+
+#mathGame > p {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.math-choices {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 25px 0;
+}
+
+.math-choice {
+  width: 110px;
+  height: 90px;
+  font-size: 48px;
+  font-weight: bold;
+  border: none;
+  border-radius: 18px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  cursor: pointer;
+}
+
+.math-choice:last-child {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.math-choice:disabled {
+  opacity: 0.6;
+}
+
+#mathFeedback {
+  font-size: 75px !important;
+  font-weight: bold;
+  min-height: 90px;
+  margin: 15px 0;
+}
+
+#mathResult {
+  font-size: 32px;
+  margin: 25px 0;
+}
+
+/* ランクごとのかわいい区切り線 */
+.game-rank {
+  position: relative;
+  margin: 45px 0;
+  padding-bottom: 35px;
+  border-bottom: none;
+}
+
+/* 波線風の区切り */
+.game-rank::after {
+  content: "";
+  display: block;
+  width: 85%;
+  height: 12px;
+  margin: 35px auto 0;
+  background-size: 24px 12px;
+  background-repeat: repeat-x;
+  opacity: 0.8;
+}
+
+/* かんたん：緑 */
+.game-rank.easy::after {
+  background-image: radial-gradient(
+    circle at 12px -1px,
+    transparent 10px,
+    #8bd5a0 11px,
+    #8bd5a0 13px,
+    transparent 14px
+  );
+}
+
+/* ふつう：オレンジ */
+.game-rank.normal::after {
+  background-image: radial-gradient(
+    circle at 12px -1px,
+    transparent 10px,
+    #ffc66d 11px,
+    #ffc66d 13px,
+    transparent 14px
+  );
+}
+
+/* むずかしい：ピンク */
+.game-rank.hard::after {
+  background-image: radial-gradient(
+    circle at 12px -1px,
+    transparent 10px,
+    #f3a5c2 11px,
+    #f3a5c2 13px,
+    transparent 14px
+  );
+}
+
+/* おえかき：むらさき */
+.game-rank.free::after {
+  background-image: radial-gradient(
+    circle at 12px -1px,
+    transparent 10px,
+    #c5a4e8 11px,
+    #c5a4e8 13px,
+    transparent 14px
+  );
+}
+
+
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -310,8 +446,8 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     <p>たのしくあそんで、いろんなことをおぼえよう！</p>
     
 
-<div class="game-rank">
-  <h2 class="rank-title">⭐ </h2>
+<div class="game-rank easy">
+  <h2 class="rank-title">⭐ 🔍 はっけんコース</h2>
   <div class="cards">
     <article class="card">
       <span class="emoji">🔷</span>
@@ -337,11 +473,12 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <p>おなじ もじを みつけよう</p>
       <button class="mini-play" id="hiraganaStartBtn">あそぶ</button>
     </article>
+
   </div>
 </div>
 
-<div class="game-rank">
-  <h2 class="rank-title">⭐⭐ </h2>
+<div class="game-rank normal">
+  <h2 class="rank-title">⭐⭐ 💡 ひらめきコース</h2>
   <div class="cards">
 
     <article class="card">
@@ -359,9 +496,15 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   </div>
 </div>
 
-<div class="game-rank">
-  <h2 class="rank-title">⭐⭐⭐ </h2>
+<div class="game-rank hard">
+  <h2 class="rank-title">⭐⭐⭐ 🏆 ちょうせんコース</h2>
   <div class="cards">
+    <article class="card">
+       <span class="emoji">➕</span>
+       <h2>たしざん・ひきざん</h2>
+       <p>ただしい きごうを えらぼう</p>
+     <button class="mini-play" id="mathStartBtn">あそぶ</button>
+    </article>
     <article class="card">
       <span class="emoji">🔤</span>
       <h2>アルファベットクイズ</h2>
@@ -371,7 +514,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   </div>
 </div>
 
-<div class="game-rank">
+<div class="game-rank free">
   <h2 class="rank-title">🎨 じゆうにあそぼう</h2>
   <div class="cards">
     <article class="card">
@@ -639,7 +782,33 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 
   <button id="katakanaBackBtn">もどる</button>
 </section>
+<!-- たしざん・ひきざんクイズ -->
+<section id="mathGame" class="game-panel" style="display:none;">
+  <h2>たしざん・ひきざん</h2>
 
+  <p id="mathQuestionCount">第1問 / 5問</p>
+
+  <div class="math-question">
+    <span id="mathNum1">5</span>
+    <span id="mathBlank">□</span>
+    <span id="mathNum2">4</span>
+    <span>＝</span>
+    <span id="mathAnswer">9</span>
+  </div>
+
+  <p>□にはいる きごうは どっち？</p>
+
+  <div id="mathChoices" class="math-choices">
+    <button class="math-choice" data-answer="+">＋</button>
+    <button class="math-choice" data-answer="-">−</button>
+  </div>
+
+  <p id="mathFeedback"></p>
+  <h3 id="mathResult" style="display:none;"></h3>
+
+  <button id="mathRetryBtn" style="display:none;">もういちど</button>
+  <button id="mathBackBtn">もどる</button>
+</section>
   
 </main>
 <footer>わくわくキッズランド ・ たのしく あんぜんに あそぼう</footer>
@@ -1726,6 +1895,162 @@ eraserBtn.addEventListener('click', () => {
 })();
 
 </script>
+<script>
+// たしざん・ひきざんクイズ
+(() => {
+  const startBtn = document.getElementById('mathStartBtn');
+  const game = document.getElementById('mathGame');
+  const home = document.getElementById('home');
 
+  const num1 = document.getElementById('mathNum1');
+  const num2 = document.getElementById('mathNum2');
+  const answer = document.getElementById('mathAnswer');
+  const questionCount = document.getElementById('mathQuestionCount');
+  const feedback = document.getElementById('mathFeedback');
+  const result = document.getElementById('mathResult');
+  const choices = document.getElementById('mathChoices');
+  const retryBtn = document.getElementById('mathRetryBtn');
+  const backBtn = document.getElementById('mathBackBtn');
+
+  let currentQuestion = 0;
+  let score = 0;
+  let correctSign = '';
+  let previousQuestion = '';
+
+  let nextTimer = null;
+  let answered = false;
+
+  // 画面を切り替える
+  function showGame() {
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+  }
+
+  // 問題を作る
+  function makeQuestion() {
+    let a, b, sign, total;
+    let questionKey;
+
+    do {
+      sign = Math.random() < 0.5 ? '+' : '-';
+
+      if (sign === '+') {
+        a = Math.floor(Math.random() * 9) + 1;
+        b = Math.floor(Math.random() * (10 - a)) + 1;
+        total = a + b;
+      } else {
+        a = Math.floor(Math.random() * 9) + 2;
+        b = Math.floor(Math.random() * (a - 1)) + 1;
+        total = a - b;
+      }
+
+      questionKey = `${a}${sign}${b}`;
+
+    } while (questionKey === previousQuestion);
+
+    previousQuestion = questionKey;
+
+    num1.textContent = a;
+    num2.textContent = b;
+    answer.textContent = total;
+
+    correctSign = sign;
+  }
+
+  // 次の問題
+  function nextQuestion() {
+    answered = false;
+
+    currentQuestion++;
+
+    if (currentQuestion > 5) {
+      showResult();
+      return;
+    }
+
+    questionCount.textContent =
+      `第${currentQuestion}問 / 5問`;
+
+    feedback.textContent = '';
+    result.style.display = 'none';
+
+    choices.querySelectorAll('button').forEach(button => {
+      button.disabled = false;
+    });
+
+    makeQuestion();
+  }
+
+  // 答えを選んだとき
+  choices.addEventListener('click', event => {
+    const button = event.target.closest('button');
+
+    if (!button || answered) return;
+
+    answered = true;
+
+    const selected = button.dataset.answer;
+
+    choices.querySelectorAll('button').forEach(choice => {
+      choice.disabled = true;
+    });
+
+    if (selected === correctSign) {
+      score++;
+      feedback.textContent = '〇 せいかい！';
+      feedback.style.color = '#2eaf62';
+    } else {
+      feedback.textContent = '× ざんねん';
+      feedback.style.color = '#e74c3c';
+    }
+
+    nextTimer = setTimeout(nextQuestion, 1000);
+  });
+
+  // 結果を表示
+  function showResult() {
+    questionCount.textContent = 'クイズおわり！';
+    feedback.textContent = '';
+    choices.style.display = 'none';
+
+    result.textContent = `5問中 ${score}問 正解！`;
+    result.style.display = 'block';
+
+    retryBtn.style.display = 'inline-block';
+  }
+
+  // ゲーム開始
+  function startGame() {
+    if (nextTimer) clearTimeout(nextTimer);
+
+    currentQuestion = 0;
+    score = 0;
+    previousQuestion = '';
+
+    choices.style.display = 'flex';
+    retryBtn.style.display = 'none';
+
+    showGame();
+    nextQuestion();
+  }
+
+  startBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
+
+  // ホームに戻る
+  backBtn.addEventListener('click', () => {
+    if (nextTimer) clearTimeout(nextTimer);
+
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
+
+})();
+</script>
 </body>
 </html>
