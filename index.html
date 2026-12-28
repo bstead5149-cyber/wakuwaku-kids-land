@@ -181,6 +181,60 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   transform: scale(1.1);
 }
 
+/* とけいクイズ */
+#clockGame {
+  text-align: center;
+}
+
+.clock-area {
+  width: 260px;
+  max-width: 80vw;
+  margin: 20px auto;
+  padding: 10px;
+  background: #fff8e8;
+  border-radius: 50%;
+}
+
+#clockFace {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clock-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.clock-choice {
+  border: none;
+  border-radius: 15px;
+  padding: 15px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #344054;
+  background: #fff0d9;
+  cursor: pointer;
+}
+
+.clock-choice:hover {
+  background: #ffd166;
+}
+
+#clockFeedback {
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 32px;
+}
+
+#clockResult {
+  font-size: 24px;
+  font-weight: bold;
+}
+
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -207,8 +261,14 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <article class="card">
         <span class="emoji">🎨</span>
         <h2>おえかきひろば</h2>
-        <p>すきな いろで えを かこう</p>
+        <p>すきな いろで えを かこう</p>fsele
         <button class="mini-play" id="drawingStartBtn">あそぶ</button>
+      </article>
+      <article class="card">
+        <span class="emoji">⏰</span>
+        <h2>とけいクイズ</h2>
+        <p>とけいを よんで なんじか あてよう</p>
+        <button class="mini-play" id="clockStartBtn">あそぶ</button>
       </article>
     </div>
     <div class="home-action"><button class="primary" id="startBtn">🎮 あそびにいく</button></div>
@@ -407,7 +467,43 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 </div>
 
   </section>
-  
+
+<section id="clockGame" class="game-panel">
+  <h2>⏰ とけいクイズ</h2>
+  <p>とけいを みて、なんじか あててね！</p>
+
+  <p id="clockQuestion">第1問 / 5問</p>
+
+  <div class="clock-area">
+    <svg id="clockFace" viewBox="0 0 240 240">
+      <circle cx="120" cy="120" r="108"
+        fill="white" stroke="#ffd166" stroke-width="8"/>
+
+      <g id="clockNumbers"></g>
+
+      <line id="hourHand"
+        x1="120" y1="120" x2="120" y2="65"
+        stroke="#526078" stroke-width="8"
+        stroke-linecap="round"/>
+
+      <line x1="120" y1="120" x2="120" y2="35"
+        stroke="#ff8fa3" stroke-width="5"
+        stroke-linecap="round"/>
+
+      <circle cx="120" cy="120" r="7" fill="#526078"/>
+    </svg>
+  </div>
+
+  <div id="clockChoices" class="clock-choices"></div>
+
+  <p id="clockFeedback"></p>
+  <p id="clockResult"></p>
+
+  <button id="clockBackBtn">もどる</button>
+</section>
+
+
+
   
 </main>
 <footer>わくわくキッズランド ・ たのしく あんぜんに あそぼう</footer>
@@ -1022,7 +1118,179 @@ eraserBtn.addEventListener('click', () => {
   });
 
 })();
+// とけいクイズ
+(() => {
+  const home = document.getElementById('home');
+  const clockGame = document.getElementById('clockGame');
 
+  const clockNumbers = document.getElementById('clockNumbers');
+  const hourHand = document.getElementById('hourHand');
+  const clockChoices = document.getElementById('clockChoices');
+  const clockQuestion = document.getElementById('clockQuestion');
+  const clockFeedback = document.getElementById('clockFeedback');
+  const clockResult = document.getElementById('clockResult');
+
+  const startBtn = document.getElementById('clockStartBtn');
+  const backBtn = document.getElementById('clockBackBtn');
+
+  let currentHour = 1;
+  let previousHour = 0;
+  let questionCount = 0;
+  let correctCount = 0;
+  let answered = false;
+
+  // 時計の数字を表示
+  for (let i = 1; i <= 12; i++) {
+    const angle = i * Math.PI / 6;
+
+    const x = 120 + 86 * Math.sin(angle);
+    const y = 120 - 86 * Math.cos(angle);
+
+    const number = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'text'
+    );
+
+    number.setAttribute('x', x);
+    number.setAttribute('y', y + 7);
+    number.setAttribute('text-anchor', 'middle');
+    number.setAttribute('font-size', '18');
+    number.setAttribute('font-weight', 'bold');
+    number.setAttribute('fill', '#344054');
+    number.textContent = i;
+
+    clockNumbers.appendChild(number);
+  }
+
+  // ゲーム開始
+  startBtn.addEventListener('click', () => {
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    clockGame.style.display = 'block';
+
+    questionCount = 0;
+    correctCount = 0;
+    previousHour = 0;
+
+    nextQuestion();
+  });
+
+  // 次の問題
+  function nextQuestion() {
+    if (questionCount >= 5) {
+      showResult();
+      return;
+    }
+
+    questionCount++;
+    answered = false;
+
+    clockQuestion.textContent =
+      `第${questionCount}問 / 5問`;
+
+    clockFeedback.textContent = '';
+    clockResult.textContent = '';
+    clockChoices.innerHTML = '';
+
+    // 前の問題と違う時刻を選ぶ
+    do {
+      currentHour = Math.floor(Math.random() * 12) + 1;
+    } while (currentHour === previousHour);
+
+    previousHour = currentHour;
+
+    // 短い針を回転
+    const angle = currentHour * 30;
+    hourHand.setAttribute(
+      'transform',
+      `rotate(${angle} 120 120)`
+    );
+
+    // 4つの選択肢を作る
+    const choices = [currentHour];
+
+    while (choices.length < 4) {
+      const number = Math.floor(Math.random() * 12) + 1;
+
+      if (!choices.includes(number)) {
+        choices.push(number);
+      }
+    }
+
+    // 選択肢をシャッフル
+    choices.sort(() => Math.random() - 0.5);
+
+    choices.forEach(number => {
+      const button = document.createElement('button');
+
+      button.className = 'clock-choice';
+      button.textContent = `${number}じ`;
+
+      button.addEventListener('click', () => {
+        checkAnswer(number);
+      });
+
+      clockChoices.appendChild(button);
+    });
+  }
+
+  // 正解・不正解の判定
+  function checkAnswer(number) {
+    if (answered) return;
+
+    answered = true;
+
+    if (number === currentHour) {
+      correctCount++;
+      clockFeedback.textContent = '⭕ せいかい！';
+      clockFeedback.style.color = '#2a9d8f';
+    } else {
+      clockFeedback.textContent =
+        `おしい！ せいかいは ${currentHour}じ`;
+      clockFeedback.style.color = '#e76f51';
+    }
+
+    // 回答後はボタンを押せなくする
+    clockChoices.querySelectorAll('button').forEach(button => {
+      button.disabled = true;
+    });
+
+    // 1秒後に次の問題
+    setTimeout(nextQuestion, 1200);
+  }
+
+  // 結果表示
+  function showResult() {
+    clockQuestion.textContent = 'クイズ終了！';
+    clockChoices.innerHTML = '';
+    clockFeedback.textContent = '';
+    clockResult.textContent =
+      `5問中 ${correctCount}問 正解！`;
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'clock-choice';
+    retryBtn.textContent = 'もういちど あそぶ';
+    retryBtn.addEventListener('click', () => {
+      questionCount = 0;
+      correctCount = 0;
+      previousHour = 0;
+      nextQuestion();
+    });
+
+    clockChoices.appendChild(retryBtn);
+  }
+
+  // ホームに戻る
+  backBtn.addEventListener('click', () => {
+    clockGame.style.display = 'none';
+    home.style.display = 'block';
+  });
+
+})();
 </script>
 
 </body>
