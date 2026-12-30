@@ -473,6 +473,69 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   font-weight: bold;
   color: #7b8794;
 }
+/* おかねクイズ */
+#moneyGame {
+  text-align: center;
+}
+
+#moneyQuestionCount {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+#moneyCoinArea {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 230px;
+  margin: 20px 0;
+}
+
+.money-coin {
+  width: 210px;
+  height: 210px;
+  filter: drop-shadow(0 7px 5px rgba(0,0,0,0.2));
+}
+
+#moneyGame > p {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.money-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 130px));
+  justify-content: center;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.money-choice {
+  min-height: 75px;
+  font-size: 27px;
+  font-weight: bold;
+  border: none;
+  border-radius: 16px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  cursor: pointer;
+}
+
+.money-choice:disabled {
+  opacity: 0.6;
+}
+
+#moneyFeedback {
+  font-size: 75px !important;
+  font-weight: bold;
+  min-height: 90px;
+}
+
+#moneyResult {
+  font-size: 30px;
+  margin: 25px 0;
+}
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -561,6 +624,14 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <p>アルファベットの よみかたを おぼえよう</p>
       <button class="mini-play" id="alphabetStartBtn">あそぶ</button>
     </article>
+
+<article class="card">
+  <span class="emoji">🪙</span>
+  <h2>おかねクイズ</h2>
+  <p>おかねを みて いくらか あてよう</p>
+  <button class="mini-play" id="moneyStartBtn">あそぶ</button>
+</article>
+
   </div>
 </div>
 
@@ -859,7 +930,35 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   <button id="mathRetryBtn" style="display:none;">もういちど</button>
   <button id="mathBackBtn">もどる</button>
 </section>
-  
+
+<!-- おかねクイズ -->
+<section id="moneyGame" class="game-panel" style="display:none;">
+
+  <h2>おかねクイズ</h2>
+
+  <p id="moneyQuestionCount">第1問 / 5問</p>
+
+  <div id="moneyCoinArea">
+    <!-- ここに硬貨を表示するよ -->
+  </div>
+
+  <p>このおかねは いくらかな？</p>
+
+  <div id="moneyChoices" class="money-choices">
+    <button class="money-choice"></button>
+    <button class="money-choice"></button>
+    <button class="money-choice"></button>
+    <button class="money-choice"></button>
+  </div>
+
+  <p id="moneyFeedback"></p>
+
+  <h3 id="moneyResult" style="display:none;"></h3>
+
+  <button id="moneyRetryBtn" style="display:none;">もういちど</button>
+  <button id="moneyBackBtn">もどる</button>
+
+</section>
 </main>
 <footer>かるまな！　 たのしく あんぜんに あそぼう</footer>
 <script>
@@ -2100,6 +2199,349 @@ eraserBtn.addEventListener('click', () => {
     home.style.display = 'block';
   });
 
+})();
+</script>
+<script>
+
+// おかねクイズ：硬貨イラスト
+// リアルな金属風・オリジナル硬貨
+// 精密なオリジナル硬貨イラスト
+function createMoneyCoin(value) {
+
+  const designs = {
+    1: {
+      base: '#d8dce0',
+      light: '#ffffff',
+      dark: '#858b91',
+      pattern: 'leaf'
+    },
+    5: {
+      base: '#d8b85e',
+      light: '#fff0a0',
+      dark: '#92702b',
+      pattern: 'flower'
+    },
+    10: {
+      base: '#b96d49',
+      light: '#f3b18c',
+      dark: '#713d2b',
+      pattern: 'flower'
+    },
+    50: {
+      base: '#d2d5d8',
+      light: '#ffffff',
+      dark: '#858b91',
+      pattern: 'circle'
+    },
+    100: {
+      base: '#c8cdd1',
+      light: '#ffffff',
+      dark: '#777f86',
+      pattern: 'flower'
+    },
+    500: {
+      base: '#d9c16e',
+      light: '#fff2a5',
+      dark: '#89702e',
+      pattern: 'diamond'
+    }
+  };
+
+  const d = designs[value];
+
+  let decorations = '';
+
+  if (d.pattern === 'leaf') {
+    decorations = `
+      <path d="M120 65 Q80 45 85 90 Q105 95 120 65"
+        fill="${d.light}" opacity=".65"/>
+      <path d="M120 65 Q160 45 155 90 Q135 95 120 65"
+        fill="${d.light}" opacity=".65"/>
+      <path d="M120 65 Q120 95 120 105"
+        stroke="${d.dark}" fill="none" stroke-width="2"/>
+    `;
+  }
+
+  if (d.pattern === 'flower' && value !== 5) {
+    decorations = `
+      <g transform="translate(120 72)" fill="${d.light}" opacity=".75">
+        <ellipse cx="0" cy="-12" rx="5" ry="10"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="10" transform="rotate(60)"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="10" transform="rotate(120)"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="10" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="10" transform="rotate(240)"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="10" transform="rotate(300)"/>
+        <circle r="5" fill="${d.dark}"/>
+      </g>
+    `;
+  }
+
+
+
+  if (d.pattern === 'diamond') {
+    decorations = `
+      <path d="M120 52 L137 72 L120 92 L103 72 Z"
+        fill="none" stroke="${d.light}" stroke-width="3"/>
+      <path d="M120 58 L132 72 L120 86 L108 72 Z"
+        fill="none" stroke="${d.dark}" stroke-width="1.5"/>
+    `;
+  }
+
+  let edgeMarks = '';
+
+  for (let i = 0; i < 120; i++) {
+    edgeMarks += `
+      <line x1="120" y1="8" x2="120" y2="16"
+        stroke="${d.dark}" stroke-width="1.5"
+        transform="rotate(${i * 3} 120 120)"/>
+    `;
+  }
+const hasHole = value === 5 || value === 50;
+
+const hole = hasHole ? `
+  <circle cx="120" cy="120" r="${value === 5 ? 19 : 13}"
+    fill="#263238"
+    stroke="${d.dark}"
+    stroke-width="4"/>
+  <circle cx="120" cy="120" r="${value === 5 ? 19 : 13}"
+    fill="none"
+    stroke="${d.light}"
+    stroke-width="2"
+    opacity=".8"/>
+` : '';
+
+
+
+  return `
+  <svg class="money-coin"
+       viewBox="0 0 240 240"
+       xmlns="http://www.w3.org/2000/svg">
+
+    <defs>
+      <radialGradient id="metal-${value}" cx="35%" cy="25%">
+        <stop offset="0%" stop-color="${d.light}"/>
+        <stop offset="45%" stop-color="${d.base}"/>
+        <stop offset="85%" stop-color="${d.dark}"/>
+        <stop offset="100%" stop-color="${d.base}"/>
+      </radialGradient>
+
+      <linearGradient id="shine-${value}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff" stop-opacity=".8"/>
+        <stop offset="50%" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity=".4"/>
+      </linearGradient>
+    </defs>
+
+    <!-- 外周 -->
+    <circle cx="120" cy="120" r="111"
+      fill="${d.dark}"/>
+
+    <circle cx="120" cy="120" r="106"
+      fill="url(#metal-${value})"
+      stroke="${d.light}" stroke-width="2"/>
+
+    ${edgeMarks}
+
+    <!-- 内側の縁 -->
+    <circle cx="120" cy="120" r="91"
+      fill="url(#metal-${value})"
+      stroke="${d.dark}" stroke-width="2"/>
+      
+      <!-- 5円・50円の中央の穴 -->
+${value === 5 || value === 50 ? `
+  <circle cx="120" cy="120"
+    r="${value === 5 ? 19 : 13}"
+    fill="#263238"
+    stroke="${d.dark}"
+    stroke-width="4"/>
+  <circle cx="120" cy="120"
+    r="${value === 5 ? 19 : 13}"
+    fill="none"
+    stroke="${d.light}"
+    stroke-width="2"/>
+` : ''}
+
+    <circle cx="120" cy="120" r="85"
+      fill="none"
+      stroke="${d.light}" stroke-width="2"/>
+
+    <!-- 装飾模様 -->
+    ${decorations}
+
+<!-- 金額 -->
+<text x="120"
+  y="${value === 5 || value === 50 ? 95 : 125}"
+  text-anchor="middle"
+  font-size="${value >= 100 ? 42 : 50}"
+  font-weight="900"
+  fill="${d.dark}"
+  stroke="${d.light}"
+  stroke-width="1.5"
+  paint-order="stroke">
+  ${value}
+</text>
+
+
+    <!-- ブランド刻印 -->
+    <text x="120" y="174"
+      text-anchor="middle"
+      font-size="14"
+      font-weight="bold"
+      fill="${d.dark}">
+      かるまな！
+    </text>
+
+
+
+    <!-- 表面の光沢 -->
+    <circle cx="120" cy="120" r="105"
+      fill="url(#shine-${value})"
+      pointer-events="none"/>
+
+  </svg>
+  `;
+}
+// おかねクイズ
+(() => {
+  const startBtn = document.getElementById('moneyStartBtn');
+  const game = document.getElementById('moneyGame');
+  const home = document.getElementById('home');
+
+  const coinArea = document.getElementById('moneyCoinArea');
+  const questionCount = document.getElementById('moneyQuestionCount');
+  const choices = document.getElementById('moneyChoices');
+  const feedback = document.getElementById('moneyFeedback');
+  const result = document.getElementById('moneyResult');
+  const retryBtn = document.getElementById('moneyRetryBtn');
+  const backBtn = document.getElementById('moneyBackBtn');
+
+  const moneyList = [1, 5, 10, 50, 100, 500];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let correctMoney = 0;
+  let previousMoney = null;
+  let nextTimer = null;
+  let answered = false;
+
+  function showGame() {
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+  }
+
+  function makeQuestion() {
+    let money;
+
+    do {
+      money = moneyList[
+        Math.floor(Math.random() * moneyList.length)
+      ];
+    } while (money === previousMoney);
+
+    previousMoney = money;
+    correctMoney = money;
+
+    coinArea.innerHTML = createMoneyCoin(money);
+
+    const wrongAnswers = moneyList.filter(value => value !== money);
+
+    wrongAnswers.sort(() => Math.random() - 0.5);
+
+    const answerList = [
+      money,
+      ...wrongAnswers.slice(0, 3)
+    ];
+
+    answerList.sort(() => Math.random() - 0.5);
+
+    choices.querySelectorAll('button').forEach((button, index) => {
+      button.textContent = answerList[index] + 'えん';
+      button.dataset.answer = answerList[index];
+      button.disabled = false;
+    });
+  }
+
+  function nextQuestion() {
+    answered = false;
+    currentQuestion++;
+
+    if (currentQuestion > 5) {
+      showResult();
+      return;
+    }
+
+    questionCount.textContent =
+      `第${currentQuestion}問 / 5問`;
+
+    feedback.textContent = '';
+    feedback.style.color = '';
+
+    makeQuestion();
+  }
+
+  choices.addEventListener('click', event => {
+    const button = event.target.closest('button');
+
+    if (!button || answered) return;
+
+    answered = true;
+
+    choices.querySelectorAll('button').forEach(choice => {
+      choice.disabled = true;
+    });
+
+    if (Number(button.dataset.answer) === correctMoney) {
+      score++;
+      feedback.textContent = '〇';
+      feedback.style.color = '#2eaf62';
+    } else {
+      feedback.textContent = '×';
+      feedback.style.color = '#e74c3c';
+    }
+
+    nextTimer = setTimeout(nextQuestion, 1000);
+  });
+
+  function showResult() {
+    questionCount.textContent = 'クイズおわり！';
+    coinArea.innerHTML = '';
+    choices.style.display = 'none';
+
+    result.textContent = `5問中 ${score}問 正解！`;
+    result.style.display = 'block';
+
+    retryBtn.style.display = 'inline-block';
+  }
+
+  function startGame() {
+    if (nextTimer) clearTimeout(nextTimer);
+
+    currentQuestion = 0;
+    score = 0;
+    previousMoney = null;
+
+    choices.style.display = 'grid';
+    retryBtn.style.display = 'none';
+    result.style.display = 'none';
+
+    showGame();
+    nextQuestion();
+  }
+
+  startBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
+
+  backBtn.addEventListener('click', () => {
+    if (nextTimer) clearTimeout(nextTimer);
+
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
 })();
 </script>
 </body>
