@@ -536,6 +536,56 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   font-size: 30px;
   margin: 25px 0;
 }
+/* なかまはずれゲーム */
+#oddOneGame {
+  text-align: center;
+}
+
+#oddOneQuestionCount {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+#oddOneQuestion {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 25px 0;
+}
+
+.odd-one-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  justify-content: center;
+  gap: 16px;
+  margin: 25px auto;
+}
+
+.odd-one-choice {
+  min-height: 115px;
+  font-size: 54px;
+  border: 3px solid #e5e9ef;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.odd-one-choice:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+#oddOneFeedback {
+  font-size: 70px;
+  font-weight: bold;
+  min-height: 85px;
+  margin: 10px 0;
+}
+
+#oddOneResult {
+  font-size: 30px;
+  margin: 25px 0;
+}
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -593,7 +643,12 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 <div class="game-rank normal">
   <h2 class="rank-title">⭐⭐ 💡 ひらめきコース</h2>
   <div class="cards">
-
+    <article class="card">
+      <span class="emoji">🧩</span>
+      <h2>なかまはずれ</h2>
+      <p>ちがう なかまを みつけよう</p>
+      <button class="mini-play" id="oddOneStartBtn">あそぶ</button>
+    </article>
     <article class="card">
       <span class="emoji">⏰</span>
       <h2>とけいクイズ</h2>
@@ -847,7 +902,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   <h2>⏰ とけいクイズ</h2>
   <p>とけいを みて、なんじか あててね！</p>
 
-  <p id="clockQuestion">第1問 / 5問</p>
+  <p id="clockQuestion">だい1もん / 5もん</p>
 
   <div class="clock-area">
     <svg id="clockFace" viewBox="0 0 240 240">
@@ -880,7 +935,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 <section id="alphabetGame" class="game-panel">
   <h2>🔤 アルファベットクイズ</h2>
   <p>この もじは なんて よむかな？</p>
-  <p id="alphabetQuestion">第1問 / 5問</p>
+  <p id="alphabetQuestion">だい1もん / 5もん</p>
 
   <div class="letter-display" id="alphabetLetter">A</div>
 
@@ -893,7 +948,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 <section id="katakanaGame" class="game-panel">
   <h2>📖 カタカナクイズ</h2>
   <p>この もじは なんて よむかな？</p>
-  <p id="katakanaQuestion">第1問 / 5問</p>
+  <p id="katakanaQuestion">だい1もん / 5もん</p>
 
   <div class="letter-display" id="katakanaLetter">ア</div>
 
@@ -907,7 +962,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 <section id="mathGame" class="game-panel" style="display:none;">
   <h2>たしざん・ひきざん</h2>
 
-  <p id="mathQuestionCount">第1問 / 5問</p>
+  <p id="mathQuestionCount">だい1もん / 5もん</p>
 
   <div class="math-question">
     <span id="mathNum1">5</span>
@@ -936,7 +991,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
 
   <h2>おかねクイズ</h2>
 
-  <p id="moneyQuestionCount">第1問 / 5問</p>
+  <p id="moneyQuestionCount">だい1もん / 5もん</p>
 
   <div id="moneyCoinArea">
     <!-- ここに硬貨を表示するよ -->
@@ -959,6 +1014,35 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   <button id="moneyBackBtn">もどる</button>
 
 </section>
+<section id="oddOneGame" class="game-panel" style="display:none;">
+  <h2>なかまはずれをさがそう</h2>
+
+  <p id="oddOneQuestionCount">だい1もん / 5もん</p>
+
+  <p id="oddOneQuestion">
+    このなかで、なかまはずれはどれかな？
+  </p>
+
+  <div id="oddOneChoices" class="odd-one-choices">
+    <button class="odd-one-choice" type="button"></button>
+    <button class="odd-one-choice" type="button"></button>
+    <button class="odd-one-choice" type="button"></button>
+    <button class="odd-one-choice" type="button"></button>
+  </div>
+
+  <p id="oddOneFeedback"></p>
+
+  <h3 id="oddOneResult" style="display:none;"></h3>
+
+  <button id="oddOneRetryBtn" style="display:none;" type="button">
+    もういちど
+  </button>
+
+  <button id="oddOneBackBtn" type="button">
+    もどる
+  </button>
+</section>
+
 </main>
 <footer>かるまな！　 たのしく あんぜんに あそぼう</footer>
 <script>
@@ -1006,7 +1090,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     score = 0;
     locked = false;
   
-    // 5問分の形をランダムに作る
+    // 5もん分の形をランダムに作る
     rounds = [];
   
     for (let i = 0; i < 5; i++) {
@@ -1082,7 +1166,7 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
     countRound = 0;
     countLocked = false;
   
-    // 5問分の問題をランダムに作る
+    // 5もん分のもん題をランダムに作る
     shuffledRounds = [];
     
     for (let i = 0; i < 5; i++) {
@@ -1633,7 +1717,7 @@ eraserBtn.addEventListener('click', () => {
     nextQuestion();
   });
 
-  // 次の問題
+  // 次のもん題
   function nextQuestion() {
     if (questionCount >= 5) {
       showResult();
@@ -1644,13 +1728,13 @@ eraserBtn.addEventListener('click', () => {
     answered = false;
 
     clockQuestion.textContent =
-      `第${questionCount}問 / 5問`;
+      `だい${questionCount}もん / 5もん`;
 
     clockFeedback.textContent = '';
     clockResult.textContent = '';
     clockChoices.innerHTML = '';
 
-    // 前の問題と違う時刻を選ぶ
+    // 前のもん題と違う時刻を選ぶ
     do {
       currentHour = Math.floor(Math.random() * 12) + 1;
     } while (currentHour === previousHour);
@@ -1692,7 +1776,7 @@ eraserBtn.addEventListener('click', () => {
     });
   }
 
-  // 正解・不正解の判定
+  // せいかい・不せいかいの判定
   function checkAnswer(number) {
     if (answered) return;
 
@@ -1713,7 +1797,7 @@ eraserBtn.addEventListener('click', () => {
       button.disabled = true;
     });
 
-    // 1秒後に次の問題
+    // 1秒後に次のもん題
     setTimeout(nextQuestion, 1200);
   }
 
@@ -1723,7 +1807,7 @@ eraserBtn.addEventListener('click', () => {
     clockChoices.innerHTML = '';
     clockFeedback.textContent = '';
     clockResult.textContent =
-      `5問中 ${correctCount}問 正解！`;
+      `5もんちゅう ${correctCount}もん せいかい！`;
 
     const retryBtn = document.createElement('button');
     retryBtn.className = 'clock-choice';
@@ -1803,7 +1887,7 @@ eraserBtn.addEventListener('click', () => {
     questionCount++;
     answered = false;
 
-    questionLabel.textContent = `第${questionCount}問 / 5問`;
+    questionLabel.textContent = `だい${questionCount}もん / 5もん`;
     feedback.textContent = '';
     result.textContent = '';
     choicesArea.innerHTML = '';
@@ -1871,7 +1955,7 @@ eraserBtn.addEventListener('click', () => {
     letterDisplay.textContent = '🎉';
     choicesArea.innerHTML = '';
     feedback.textContent = '';
-    result.textContent = `5問中 ${correctCount}問 正解！`;
+    result.textContent = `5もんちゅう ${correctCount}もん せいかい！`;
 
     const retryBtn = document.createElement('button');
     retryBtn.className = 'letter-choice';
@@ -1951,7 +2035,7 @@ eraserBtn.addEventListener('click', () => {
     questionCount++;
     answered = false;
 
-    questionLabel.textContent = `第${questionCount}問 / 5問`;
+    questionLabel.textContent = `だい${questionCount}もん / 5もん`;
     feedback.textContent = '';
     result.textContent = '';
     choicesArea.innerHTML = '';
@@ -2021,7 +2105,7 @@ eraserBtn.addEventListener('click', () => {
     letterDisplay.textContent = '🎉';
     choicesArea.innerHTML = '';
     feedback.textContent = '';
-    result.textContent = `5問中 ${correctCount}問 正解！`;
+    result.textContent = `5もんちゅう ${correctCount}もん せいかい！`;
 
     const retryBtn = document.createElement('button');
     retryBtn.className = 'letter-choice';
@@ -2080,7 +2164,7 @@ eraserBtn.addEventListener('click', () => {
     game.style.display = 'block';
   }
 
-  // 問題を作る
+  // もん題を作る
   function makeQuestion() {
     let a, b, sign, total;
     let questionKey;
@@ -2111,7 +2195,7 @@ eraserBtn.addEventListener('click', () => {
     correctSign = sign;
   }
 
-  // 次の問題
+  // 次のもん題
   function nextQuestion() {
     answered = false;
 
@@ -2123,7 +2207,7 @@ eraserBtn.addEventListener('click', () => {
     }
 
     questionCount.textContent =
-      `第${currentQuestion}問 / 5問`;
+      `だい${currentQuestion}もん / 5もん`;
 
     feedback.textContent = '';
     result.style.display = 'none';
@@ -2167,7 +2251,7 @@ eraserBtn.addEventListener('click', () => {
     feedback.textContent = '';
     choices.style.display = 'none';
 
-    result.textContent = `5問中 ${score}問 正解！`;
+    result.textContent = `5もんちゅう ${score}もん せいかい！`;
     result.style.display = 'block';
 
     retryBtn.style.display = 'inline-block';
@@ -2347,7 +2431,7 @@ const hole = hasHole ? `
       fill="url(#metal-${value})"
       stroke="${d.dark}" stroke-width="2"/>
       
-      <!-- 5円・50円の中央の穴 -->
+      <!-- 5円・50円のちゅう央の穴 -->
 ${value === 5 || value === 50 ? `
   <circle cx="120" cy="120"
     r="${value === 5 ? 19 : 13}"
@@ -2476,7 +2560,7 @@ ${value === 5 || value === 50 ? `
     }
 
     questionCount.textContent =
-      `第${currentQuestion}問 / 5問`;
+      `だい${currentQuestion}もん / 5もん`;
 
     feedback.textContent = '';
     feedback.style.color = '';
@@ -2512,7 +2596,7 @@ ${value === 5 || value === 50 ? `
     coinArea.innerHTML = '';
     choices.style.display = 'none';
 
-    result.textContent = `5問中 ${score}問 正解！`;
+    result.textContent = `5もんちゅう ${score}もん せいかい！`;
     result.style.display = 'block';
 
     retryBtn.style.display = 'inline-block';
@@ -2542,6 +2626,231 @@ ${value === 5 || value === 50 ? `
     game.style.display = 'none';
     home.style.display = 'block';
   });
+})();
+</script>
+<script>
+// なかまはずれゲーム
+(() => {
+  const startBtn = document.getElementById('oddOneStartBtn');
+  const game = document.getElementById('oddOneGame');
+  const home = document.getElementById('home');
+
+  const questionCount = document.getElementById('oddOneQuestionCount');
+  const question = document.getElementById('oddOneQuestion');
+  const choices = document.getElementById('oddOneChoices');
+  const feedback = document.getElementById('oddOneFeedback');
+  const result = document.getElementById('oddOneResult');
+  const retryBtn = document.getElementById('oddOneRetryBtn');
+  const backBtn = document.getElementById('oddOneBackBtn');
+
+  const choiceButtons = choices.querySelectorAll('.odd-one-choice');
+
+  // もん題データ
+  const questionBank = [
+    {
+      items: [
+        { emoji: '🍎', name: 'りんご' },
+        { emoji: '🍌', name: 'バナナ' },
+        { emoji: '🍇', name: 'ぶどう' },
+        { emoji: '🚗', name: 'くるま' }
+      ],
+      odd: 'くるま',
+      prompt: 'このなかで、くだものではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '🐶', name: 'いぬ' },
+        { emoji: '🐱', name: 'ねこ' },
+        { emoji: '🐰', name: 'うさぎ' },
+        { emoji: '🍰', name: 'ケーキ' }
+      ],
+      odd: 'ケーキ',
+      prompt: 'このなかで、どうぶつではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '🚗', name: 'くるま' },
+        { emoji: '🚌', name: 'バス' },
+        { emoji: '🚲', name: 'じてんしゃ' },
+        { emoji: '🍎', name: 'りんご' }
+      ],
+      odd: 'りんご',
+      prompt: 'このなかで、のりものではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '🥕', name: 'にんじん' },
+        { emoji: '🥦', name: 'ブロッコリー' },
+        { emoji: '🥒', name: 'きゅうり' },
+        { emoji: '🐟', name: 'さかな' }
+      ],
+      odd: 'さかな',
+      prompt: 'このなかで、やさいではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '🥁', name: 'たいこ' },
+        { emoji: '🎹', name: 'ピアノ' },
+        { emoji: '🎸', name: 'ギター' },
+        { emoji: '🍌', name: 'バナナ' }
+      ],
+      odd: 'バナナ',
+      prompt: 'このなかで、がっきではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '👕', name: 'シャツ' },
+        { emoji: '👖', name: 'ズボン' },
+        { emoji: '🧦', name: 'くつした' },
+        { emoji: '🍎', name: 'りんご' }
+      ],
+      odd: 'りんご',
+      prompt: 'このなかで、きるものではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '🐟', name: 'さかな' },
+        { emoji: '🐬', name: 'いるか' },
+        { emoji: '🐳', name: 'くじら' },
+        { emoji: '🐶', name: 'いぬ' }
+      ],
+      odd: 'いぬ',
+      prompt: 'このなかで、うみのいきものではないのはどれかな？'
+    },
+    {
+      items: [
+        { emoji: '☀️', name: 'たいよう' },
+        { emoji: '⭐', name: 'ほし' },
+        { emoji: '🌙', name: 'つき' },
+        { emoji: '🐶', name: 'いぬ' }
+      ],
+      odd: 'いぬ',
+      prompt: 'このなかで、そらにあるものではないのはどれかな？'
+    }
+  ];
+
+  let selectedQuestions = [];
+  let currentQuestion = 0;
+  let score = 0;
+  let nextTimer = null;
+
+  // 配列をランダムに並べ替える
+  function shuffle(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+  }
+
+  // ゲーム開始
+  function startGame() {
+    clearTimeout(nextTimer);
+
+    selectedQuestions = shuffle(questionBank).slice(0, 5);
+    currentQuestion = 0;
+    score = 0;
+
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+
+    choices.style.display = 'grid';
+    result.style.display = 'none';
+    retryBtn.style.display = 'none';
+
+    showQuestion();
+  }
+
+  // もん題を表示
+  function showQuestion() {
+    const data = selectedQuestions[currentQuestion];
+
+    questionCount.textContent =
+      `だい${currentQuestion + 1}もん / 5もん`;
+
+    question.textContent = data.prompt;
+    feedback.textContent = '';
+
+    const shuffledItems = shuffle(data.items);
+
+    shuffledItems.forEach((item, index) => {
+      const button = choiceButtons[index];
+
+      button.textContent = item.emoji;
+      button.dataset.answer = item.name;
+      button.setAttribute('aria-label', item.name);
+      button.disabled = false;
+    });
+  }
+
+  // 選択肢を押したとき
+  choiceButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+
+      // 連続で回答できないようにする
+      choiceButtons.forEach(btn => {
+        btn.disabled = true;
+      });
+
+      const data = selectedQuestions[currentQuestion];
+
+      if (button.dataset.answer === data.odd) {
+        feedback.textContent = '〇';
+        feedback.style.color = '#20a36b';
+        score++;
+      } else {
+        feedback.textContent = '×';
+        feedback.style.color = '#e45b5b';
+      }
+
+      nextTimer = setTimeout(() => {
+        currentQuestion++;
+
+        if (currentQuestion < 5) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }, 1000);
+    });
+  });
+
+  // 結果表示
+  function showResult() {
+    questionCount.textContent = 'おしまい！';
+    question.textContent = '';
+    feedback.textContent = '';
+    choices.style.display = 'none';
+
+    result.textContent = `5もんちゅう ${score}もん せいかい！`;
+    result.style.display = 'block';
+
+    retryBtn.style.display = 'inline-block';
+  }
+
+  // もういちど
+  retryBtn.addEventListener('click', startGame);
+
+  // ホームに戻る
+  backBtn.addEventListener('click', () => {
+    clearTimeout(nextTimer);
+
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
+
+  // あそぶボタン
+  startBtn.addEventListener('click', startGame);
+
 })();
 </script>
 </body>
