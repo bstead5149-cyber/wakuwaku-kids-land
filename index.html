@@ -8,7 +8,18 @@
 <style>
 :root{--ink:#344054;--pink:#ff8fa3;--yellow:#ffd166;--blue:#8ecae6;--green:#95d5b2;--cream:#fff8e8;--purple:#cdb4db}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#fff8e8,#f1f8ff);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;min-height:100vh}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#fff8e8,#f1f8ff);
+  color:var(--ink);
+  font-family:
+  "Hiragino Maru Gothic ProN",
+  "HG丸ゴシックM-PRO",
+  "メイリオ",
+  "Meiryo",
+  sans-serif;
+  min-height:100vh;
+}
 button{font:inherit;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,48px);max-width:1120px;margin:auto}
 .header-note{font-size:13px;color:#778198}
@@ -586,6 +597,53 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   font-size: 30px;
   margin: 25px 0;
 }
+/* かげあわせ */
+.shadow-sample {
+  font-size: 100px;
+  text-align: center;
+  margin: 20px auto;
+  padding: 20px;
+  background: #fff8e8;
+  border-radius: 20px;
+  width: 160px;
+}
+
+.shadow-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.shadow-choice {
+  font-size: 75px;
+  background: #ffffff;
+  border: 3px solid #cdb4db;
+  border-radius: 18px;
+  padding: 15px;
+  cursor: pointer;
+  min-height: 130px;
+}
+
+.shadow-choice span {
+  display: inline-block;
+  filter: grayscale(1) brightness(0);
+}
+
+.shadow-choice:disabled {
+  cursor: default;
+  opacity: 1;
+}
+/* かげあわせの 〇× */
+#shadowFeedback {
+  font-size: 90px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.2;
+  min-height: 110px;
+  margin: 15px 0;
+}
 </style>
 </head>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55ZJMV6V"></script>
@@ -635,6 +693,12 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
       <h2>ひらがな</h2>
       <p>おなじ もじを みつけよう</p>
       <button class="mini-play" id="hiraganaStartBtn">あそぶ</button>
+    </article>
+    <article class="card">
+     <span class="emoji">🌑</span>
+     <h2>かげあわせ</h2>
+     <p>おなじ かげを みつけよう</p>
+      <button class="mini-play" id="shadowStartBtn">あそぶ</button>
     </article>
 
   </div>
@@ -1041,6 +1105,33 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:18px}
   <button id="oddOneBackBtn" type="button">
     もどる
   </button>
+</section>
+
+<section id="shadowGame" class="game-panel" style="display:none;">
+  <h2>かげあわせ</h2>
+
+  <p id="shadowQuestionCount">だい1もん / 5もん</p>
+
+  <p>この えと おなじ かげは どれかな？</p>
+
+  <div id="shadowSample" class="shadow-sample"></div>
+
+  <div id="shadowChoices" class="shadow-choices">
+    <button class="shadow-choice" type="button"></button>
+    <button class="shadow-choice" type="button"></button>
+    <button class="shadow-choice" type="button"></button>
+    <button class="shadow-choice" type="button"></button>
+  </div>
+
+  <p id="shadowFeedback"></p>
+
+  <h3 id="shadowResult" style="display:none;"></h3>
+
+  <button id="shadowRetryBtn" style="display:none;" type="button">
+    もういちど
+  </button>
+
+  <button id="shadowBackBtn" type="button">もどる</button>
 </section>
 
 </main>
@@ -2853,5 +2944,158 @@ ${value === 5 || value === 50 ? `
 
 })();
 </script>
+<script>
+// かげあわせゲーム
+(() => {
+  const startBtn = document.getElementById('shadowStartBtn');
+  const game = document.getElementById('shadowGame');
+  const home = document.getElementById('home');
+
+  const questionCount = document.getElementById('shadowQuestionCount');
+  const sample = document.getElementById('shadowSample');
+  const choices = document.getElementById('shadowChoices');
+  const feedback = document.getElementById('shadowFeedback');
+  const result = document.getElementById('shadowResult');
+  const retryBtn = document.getElementById('shadowRetryBtn');
+  const backBtn = document.getElementById('shadowBackBtn');
+
+  const choiceButtons = choices.querySelectorAll('.shadow-choice');
+
+  // えのデータ
+  const pictureBank = [
+    { emoji: '🐶', name: 'いぬ' },
+    { emoji: '🐱', name: 'ねこ' },
+    { emoji: '🐰', name: 'うさぎ' },
+    { emoji: '🐻', name: 'くま' },
+    { emoji: '🍎', name: 'りんご' },
+    { emoji: '🍌', name: 'ばなな' },
+    { emoji: '🚗', name: 'くるま' },
+    { emoji: '🚀', name: 'ろけっと' }
+  ];
+
+  let selectedQuestions = [];
+  let currentQuestion = 0;
+  let score = 0;
+  let nextTimer = null;
+
+  function shuffle(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+  }
+
+  // げーむかいし
+  function startGame() {
+    clearTimeout(nextTimer);
+
+    selectedQuestions = shuffle(pictureBank).slice(0, 5);
+    currentQuestion = 0;
+    score = 0;
+
+    home.style.display = 'none';
+
+    document.querySelectorAll('.game-panel').forEach(panel => {
+      panel.style.display = 'none';
+    });
+
+    game.style.display = 'block';
+
+    choices.style.display = 'grid';
+    result.style.display = 'none';
+    retryBtn.style.display = 'none';
+
+    showQuestion();
+  }
+
+  // もんだいをひょうじ
+  function showQuestion() {
+    const answer = selectedQuestions[currentQuestion];
+
+    questionCount.textContent =
+      `だい${currentQuestion + 1}もん / 5もん`;
+
+    sample.textContent = answer.emoji;
+    feedback.textContent = '';
+
+    const wrongAnswers = shuffle(
+      pictureBank.filter(item => item.name !== answer.name)
+    ).slice(0, 3);
+
+    const options = shuffle([answer, ...wrongAnswers]);
+
+    options.forEach((item, index) => {
+      const button = choiceButtons[index];
+
+      button.innerHTML = `<span>${item.emoji}</span>`;
+      button.dataset.answer = item.name;
+      button.setAttribute('aria-label', 'かげの せんたくし');
+      button.disabled = false;
+    });
+  }
+
+  // せんたくしをおしたとき
+  choiceButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+
+      const answer = selectedQuestions[currentQuestion];
+
+      if (button.dataset.answer === answer.name) {
+        choiceButtons.forEach(btn => btn.disabled = true);
+
+        feedback.textContent = '〇　せいかい！すごいね！';
+        feedback.style.color = '#20a36b';
+        score++;
+
+        nextTimer = setTimeout(() => {
+          currentQuestion++;
+
+          if (currentQuestion < 5) {
+            showQuestion();
+          } else {
+            showResult();
+          }
+        }, 1000);
+
+      } else {
+        feedback.textContent = '×　おしい！もういっかい！';
+        feedback.style.color = '#e45b5b';
+      }
+    });
+  });
+
+  // けっかをひょうじ
+  function showResult() {
+    questionCount.textContent = 'おしまい！';
+    sample.textContent = '';
+    feedback.textContent = '';
+    choices.style.display = 'none';
+
+    result.textContent = `5もんちゅう ${score}もん せいかい！`;
+    result.style.display = 'block';
+
+    retryBtn.style.display = 'inline-block';
+  }
+
+  retryBtn.addEventListener('click', startGame);
+
+  // もどる
+  backBtn.addEventListener('click', () => {
+    clearTimeout(nextTimer);
+    game.style.display = 'none';
+    home.style.display = 'block';
+  });
+
+  startBtn.addEventListener('click', startGame);
+
+})();
+</script>
+
+
 </body>
 </html>
